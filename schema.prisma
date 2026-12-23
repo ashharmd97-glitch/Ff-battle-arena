@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  password String
+  nickname String
+  role String @default("PLAYER")
+  joins TournamentJoin[]
+  createdAt DateTime @default(now())
+}
+model Tournament {
+  id String @id @default(cuid())
+  title String
+  mode String
+  startsAt DateTime
+  prize String
+  entryFee Int @default(0)
+  roomId String?
+  roomPassword String?
+  status String @default("OPEN")
+  joins TournamentJoin[]
+  createdAt DateTime @default(now())
+}
+model TournamentJoin {
+  id String @id @default(cuid())
+  userId String
+  tournamentId String
+  user User @relation(fields: [userId], references: [id])
+  tournament Tournament @relation(fields: [tournamentId], references: [id])
+  createdAt DateTime @default(now())
+  @@unique([userId, tournamentId])
+}
